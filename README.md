@@ -54,6 +54,14 @@ calls the upstream site.
 | `GET /api/categories` | WordPress categories (`page`, `per_page`, `exclude`) |
 | `GET /api/announcement` | Special notice banner (`custom/v1/announcement`) |
 | `GET /api/total-vacancy` | Total vacancy (`custom/v1/total-vacancy`) |
+| `GET /api/feeds` | In-app feed tabs (latest, circular, notice, govt, bank, ngo, teacher, defense, health, exclusive, preparation, …) |
+| `GET /api/feed?feed=bank&count=20` | One app feed; items carry internal `detailUrl` (no external redirect) |
+| `GET /api/post/fb/jc/2026/12/blog-post_348.html` | Full in-app post detail JSON: sanitized text HTML + images |
+
+The web UI is a single-app wrapper: feed tabs like the Android app,
+and every post opens inside National Notice (`/post/fb/...` for
+Blogspot-sourced posts, `/post/{id}` for prebd posts) with images and
+full text — no redirect to the original blog.
 
 Example:
 
