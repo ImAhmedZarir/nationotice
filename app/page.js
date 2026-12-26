@@ -1,16 +1,25 @@
 import Link from 'next/link';
+import { crawlAllBlogs } from '@/lib/crawler';
 
 export const dynamic = 'force-dynamic';
 
 export default async function Home() {
   let data = { total: 0, crawledAt: null, posts: [] };
   try {
-    const res = await fetch(`${process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : ''}/api/posts`, {
-      cache: 'no-store',
-    });
-    data = await res.json();
+    const result = await crawlAllBlogs();
+    let allPosts = [];
+    for (const [blog, blogData] of Object.entries(result)) {
+      for (const post of blogData.posts) {
+        allPosts.push({ ...post, blog });
+      }
+    }
+    data = {
+      total: allPosts.length,
+      crawledAt: new Date().toISOString(),
+      posts: allPosts,
+    };
   } catch (err) {
-    console.error('Failed to fetch posts:', err);
+    console.error('Failed to crawl posts:', err);
   }
   const posts = data.posts || [];
 
