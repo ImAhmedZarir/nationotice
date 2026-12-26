@@ -1,6 +1,9 @@
+import './globals.css';
+
 export const metadata = {
-  title: 'চাকরির নোটিস ও নিউজ',
-  description: 'বাংলাদেশের চাকরির নোটিস, সার্কুলার ও নিউজ এগ্রিগেটর',
+  title: 'National Notice | চাকরির নোটিস, সার্কুলার ও নিউজ',
+  description:
+    'National Notice — বাংলাদেশের সর্বশেষ সরকারি ও বেসরকারি চাকরির নোটিস, জব সার্কুলার ও নিউজ, আবেদনের শেষ তারিখ ও পরীক্ষার তথ্যসহ।',
 };
 
 export default function RootLayout({ children }) {
