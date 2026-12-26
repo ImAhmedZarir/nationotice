@@ -1,19 +1,29 @@
-import { isConfigured, getBaseUrl, getNoticeCategoryIds, getNewsCategoryIds } from '@/lib/prebd';
+import {
+  getBaseUrl,
+  getMode,
+  hasApiKey,
+  getNoticeCategoryIds,
+  getNewsCategoryIds,
+} from '@/lib/prebd';
 import { jsonResponse, optionsResponse } from '@/lib/api-response';
 
 // GET /api/health
 // Reports configuration state only. Never reveals the key and never
-// calls the upstream site.
+// calls the upstream site. The upstream WP REST API is public, so the
+// wrapper works without a key (mode: "public"); setting PREBD_API_KEY
+// (or API_KEY) switches to mode: "key" and sends the X-API-KEY header.
 export async function GET() {
-  const configured = isConfigured();
+  const keyConfigured = hasApiKey();
   return jsonResponse({
     ok: true,
     service: 'nationotice-api',
-    configured,
+    configured: true,
+    keyConfigured,
+    mode: getMode(),
     upstream: getBaseUrl(),
-    hint: configured
-      ? 'API key is set; wrapper routes are ready.'
-      : 'Set PREBD_API_KEY (or API_KEY) in env to enable the wrapper routes.',
+    hint: keyConfigured
+      ? 'API key is set; wrapper routes send X-API-KEY upstream.'
+      : 'Public mode: upstream WP REST API needs no key. Optionally set PREBD_API_KEY (or API_KEY) in env to send X-API-KEY.',
     categories: {
       notices: getNoticeCategoryIds(),
       news: getNewsCategoryIds(),

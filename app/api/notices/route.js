@@ -5,14 +5,12 @@ import { withApi, optionsResponse, searchParams, isTruthy } from '@/lib/api-resp
 // Notices = announcement banner + posts in NOTICE_CATEGORY_IDS (env).
 // If NOTICE_CATEGORY_IDS is unset, falls back to sticky/featured posts
 // (the app's sticky list excludes categories 1 and 186).
-// TODO(verify): confirm notice category IDs via GET /api/categories
-// once a key is configured, then set NOTICE_CATEGORY_IDS.
+// Verify notice category IDs via GET /api/categories (public).
 export const GET = withApi(async (request) => {
   const params = searchParams(request);
   const noticeCategories = getNoticeCategoryIds();
   const [announcement, posts] = await Promise.all([
     getAnnouncement().catch((err) => {
-      if (err.code === 'api_key_not_configured') throw err;
       return { announcement: null, announcementError: err.message };
     }),
     noticeCategories.length

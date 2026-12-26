@@ -4,8 +4,7 @@ import { withApi, optionsResponse, searchParams, isTruthy } from '@/lib/api-resp
 // GET /api/news?page=1&per_page=15
 // News = posts in NEWS_CATEGORY_IDS (env; default 188, observed in the
 // app as a special list — label unverified).
-// TODO(verify): confirm news category IDs via GET /api/categories
-// once a key is configured, then set NEWS_CATEGORY_IDS.
+// Verify news category IDs via GET /api/categories (public).
 export const GET = withApi(async (request) => {
   const params = searchParams(request);
   const newsCategories = getNewsCategoryIds();
