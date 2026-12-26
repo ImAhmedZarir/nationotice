@@ -1,10 +1,17 @@
 import Link from 'next/link';
 
+export const dynamic = 'force-dynamic';
+
 export default async function Home() {
-  const res = await fetch('/api/posts', {
-    cache: 'no-store',
-  });
-  const data = await res.json();
+  let data = { total: 0, crawledAt: null, posts: [] };
+  try {
+    const res = await fetch(`${process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : ''}/api/posts`, {
+      cache: 'no-store',
+    });
+    data = await res.json();
+  } catch (err) {
+    console.error('Failed to fetch posts:', err);
+  }
   const posts = data.posts || [];
 
   return (
