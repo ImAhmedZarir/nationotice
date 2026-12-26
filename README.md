@@ -34,11 +34,11 @@ calls the upstream site.
 
 | Variable | Required | Default | Purpose |
 | --- | --- | --- | --- |
-| `PREBD_API_KEY` | yes | — | Upstream API key, sent as `X-API-KEY` header (server-side only) |
+| `PREBD_API_KEY` | no | — | Optional upstream API key, sent as `X-API-KEY` header (server-side only) |
 | `API_KEY` | alias | — | Alias for `PREBD_API_KEY` |
 | `PREBD_BASE_URL` | no | `https://prebd.com` | Upstream WordPress base URL |
 | `NOTICE_CATEGORY_IDS` | no | — (sticky fallback) | Comma-separated WP category IDs for `/api/notices` |
-| `NEWS_CATEGORY_IDS` | no | `188` | Comma-separated WP category IDs for `/api/news` (TODO: verify label) |
+| `NEWS_CATEGORY_IDS` | no | `188` | Comma-separated WP category IDs for `/api/news` (verify label via /api/categories) |
 | `PREBD_REVALIDATE_SECONDS` | no | `600` | Upstream response cache lifetime |
 | `PREBD_TIMEOUT_MS` | no | `15000` | Upstream request timeout |
 
@@ -92,14 +92,14 @@ Normalized post shape:
 ```
 
 Errors are JSON: `{ "error": "…", "code": "…" }` — e.g.
-`api_key_not_configured` (503), `upstream_blocked` (502, Cloudflare
-challenge or invalid key), `upstream_timeout` (504).
+`upstream_blocked` (502, Cloudflare challenge), `upstream_timeout`
+(504), `upstream_http_error` (502).
 
 ### Notes / TODO
 
-- Category ID → label mapping still needs live verification once a key
-  is configured: call `GET /api/categories`, then set
-  `NOTICE_CATEGORY_IDS` / `NEWS_CATEGORY_IDS` accordingly.
+- Verify category ID → label mapping via `GET /api/categories`
+  (public), then set `NOTICE_CATEGORY_IDS` / `NEWS_CATEGORY_IDS`
+  accordingly if the defaults are wrong.
 - Content belongs to its original publishers via prebd.com; keep the
   `source` attribution and link back to the original post.
 - The existing crawler API (`GET /api/posts`, `GET /api/posts/{blog}`,
