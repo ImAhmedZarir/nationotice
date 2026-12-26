@@ -1,7 +1,7 @@
 import Link from 'next/link';
 
 export default async function Home() {
-  const res = await fetch(`${process.env.NEXT_PUBLIC_APP_URL || ''}/api/posts`, {
+  const res = await fetch('/api/posts', {
     cache: 'no-store',
   });
   const data = await res.json();
