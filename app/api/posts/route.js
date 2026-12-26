@@ -1,4 +1,4 @@
-import { crawlAllBlogs } from '@/lib/crawler';
+import { crawlAllBlogs } from '../../lib/crawler';
 
 export const dynamic = 'force-dynamic';
 
