@@ -11,9 +11,9 @@ export default async function Home() {
     <main className="min-h-screen bg-gray-50 p-4 md:p-8">
       <div className="max-w-7xl mx-auto">
         <h1 className="text-3xl font-bold text-gray-900 mb-6">চাকরির নোটিস ও নিউজ</h1>
-
+        
         <div className="mb-6 text-sm text-gray-600">
-          মোট পোস্ট: <span className="font-semibold">{data.total}</span> |
+          মোট পোস্ট: <span className="font-semibold">{data.total}</span> | 
           শেষ আপডেট: <span className="font-semibold">{data.crawledAt ? new Date(data.crawledAt).toLocaleString('bn-BD') : 'নেই'}</span>
         </div>
 
