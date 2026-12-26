@@ -1,6 +1,5 @@
 import Link from 'next/link';
 import {
-  isConfigured,
   listPosts,
   listCategories,
   getAnnouncement,
@@ -28,8 +27,8 @@ function fmtDate(value) {
 async function safe(promise, fallback) {
   try {
     return await promise;
-  } catch {
-    return fallback;
+  } catch (err) {
+    return { ...fallback, __error: err.message };
   }
 }
 
@@ -48,13 +47,16 @@ function PostMeta({ post }) {
       {post.examDate && (
         <span className="badge">পরীক্ষা: {fmtDate(post.examDate)}</span>
       )}
+      {post.source === 'fallback-blogspot' && (
+        <span className="badge">বিকল্প সূত্র</span>
+      )}
     </div>
   );
 }
 
 function Thumb({ post }) {
   return post.featuredImage ? (
-    <img src={post.featuredImage} alt="" loading="lazy" />
+    <img src={post.featuredImage} alt="" loading="lazy" referrerPolicy="no-referrer" />
   ) : (
     <div className="noimg" aria-hidden="true">
       National Notice
@@ -62,15 +64,19 @@ function Thumb({ post }) {
   );
 }
 
+function postHref(post) {
+  return post.href || `/post/${post.id}`;
+}
+
 function Card({ post }) {
   return (
     <article className="card">
-      <Link href={`/post/${post.id}`} aria-label={post.title}>
+      <Link href={postHref(post)} aria-label={post.title} {...(post.external ? { target: '_blank', rel: 'noreferrer' } : {})}>
         <Thumb post={post} />
       </Link>
       <div className="body">
         <h3>
-          <Link href={`/post/${post.id}`}>{post.title}</Link>
+          <Link href={postHref(post)} {...(post.external ? { target: '_blank', rel: 'noreferrer' } : {})}>{post.title}</Link>
         </h3>
         {post.excerpt && <p className="excerpt">{post.excerpt}</p>}
         <PostMeta post={post} />
@@ -89,7 +95,6 @@ function Empty({ title, text }) {
 }
 
 export default async function Home({ searchParams }) {
-  const configured = isConfigured();
   const search = searchParams?.search || '';
   const category = searchParams?.category || '';
 
@@ -100,7 +105,8 @@ export default async function Home({ searchParams }) {
   let announcement = null;
   let totalVacancy = null;
 
-  if (configured) {
+  let upstreamError = null;
+  {
     const noticeIds = getNoticeCategoryIds();
     const newsIds = getNewsCategoryIds();
     const [circ, notc, nws, cats, ann, vac] = await Promise.all([
@@ -130,6 +136,7 @@ export default async function Home({ searchParams }) {
       safe(getTotalVacancy(), { totalVacancy: null }),
     ]);
     circulars = circ.posts || [];
+    upstreamError = circ.__error || null;
     notices = notc.posts || [];
     news = nws.posts || [];
     categories = cats.categories || [];
@@ -209,14 +216,12 @@ export default async function Home({ searchParams }) {
           </div>
         )}
 
-        {!configured && (
+        {upstreamError && !circulars.length && (
           <section className="setup">
-            <h2>National Notice শীঘ্রই পুরোপুরি চালু হচ্ছে</h2>
+            <h2>খবর লোড করা যাচ্ছে না</h2>
             <p>
-              ওয়েবসাইটের নতুন ডিজাইন ও API তৈরি। লাইভ চাকরির নোটিস ও
-              সার্কুলার দেখাতে সার্ভারে শুধু <code>PREBD_API_KEY</code>{' '}
-              (অথবা <code>API_KEY</code>) সেট করলেই হবে — তারপর সব খবর
-              স্বয়ংক্রিয়ভাবে এখানে আসবে।
+              তথ্যসূত্রের সার্ভার থেকে এই মুহূর্তে খবর আনা যাচ্ছে না।
+              কিছুক্ষণ পর আবার চেষ্টা করুন।
             </p>
           </section>
         )}
@@ -236,11 +241,7 @@ export default async function Home({ searchParams }) {
             ) : (
               <Empty
                 title="কোনো ফলাফল পাওয়া যায়নি"
-                text={
-                  configured
-                    ? 'অন্য শব্দ দিয়ে আবার খুঁজে দেখুন।'
-                    : 'API চালু হলেই অনুসন্ধান কাজ করবে।'
-                }
+                text="অন্য শব্দ দিয়ে আবার খুঁজে দেখুন।"
               />
             )}
           </section>
@@ -251,13 +252,13 @@ export default async function Home({ searchParams }) {
             <section className="hero" aria-label="প্রধান খবর">
               {featured ? (
                 <article className="hero-main">
-                  <Link href={`/post/${featured.id}`}>
+                  <Link href={postHref(featured)} {...(featured.external ? { target: '_blank', rel: 'noreferrer' } : {})}>
                     <Thumb post={featured} />
                   </Link>
                   <div className="body">
                     <span className="kicker">প্রধান সার্কুলার</span>
                     <h2>
-                      <Link href={`/post/${featured.id}`}>
+                      <Link href={postHref(featured)} {...(featured.external ? { target: '_blank', rel: 'noreferrer' } : {})}>
                         {featured.title}
                       </Link>
                     </h2>
@@ -291,7 +292,7 @@ export default async function Home({ searchParams }) {
                     {sidePosts.map((post) => (
                       <li key={post.id}>
                         <h3>
-                          <Link href={`/post/${post.id}`}>{post.title}</Link>
+                          <Link href={postHref(post)} {...(post.external ? { target: '_blank', rel: 'noreferrer' } : {})}>{post.title}</Link>
                         </h3>
                         <PostMeta post={post} />
                       </li>
@@ -299,7 +300,7 @@ export default async function Home({ searchParams }) {
                   </ul>
                 ) : (
                   <p className="excerpt" style={{ marginTop: 14 }}>
-                    API চালু হলেই সর্বশেষ নোটিসগুলো এখানে দেখা যাবে।
+                    সর্বশেষ নোটিসগুলো শীঘ্রই এখানে দেখা যাবে।
                   </p>
                 )}
               </aside>
@@ -319,7 +320,7 @@ export default async function Home({ searchParams }) {
               ) : (
                 <Empty
                   title="সার্কুলার শীঘ্রই আসছে"
-                  text="API key সেট হলেই সর্বশেষ সার্কুলারগুলো ছবি, তারিখ ও আবেদনের শেষ তারিখসহ এখানে দেখা যাবে।"
+                  text="সর্বশেষ সার্কুলারগুলো ছবি, তারিখ ও আবেদনের শেষ তারিখসহ শীঘ্রই এখানে দেখা যাবে।"
                 />
               )}
             </section>
@@ -333,12 +334,12 @@ export default async function Home({ searchParams }) {
                 {news.length ? (
                   news.map((post) => (
                     <article className="list-item" key={post.id}>
-                      <Link href={`/post/${post.id}`}>
+                      <Link href={postHref(post)} {...(post.external ? { target: '_blank', rel: 'noreferrer' } : {})}>
                         <Thumb post={post} />
                       </Link>
                       <div>
                         <h3>
-                          <Link href={`/post/${post.id}`}>{post.title}</Link>
+                          <Link href={postHref(post)} {...(post.external ? { target: '_blank', rel: 'noreferrer' } : {})}>{post.title}</Link>
                         </h3>
                         {post.excerpt && (
                           <p className="excerpt">{post.excerpt}</p>

@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { getPost, isConfigured } from '@/lib/prebd';
+import { getPost } from '@/lib/prebd';
 
 export const dynamic = 'force-dynamic';
 
@@ -17,12 +17,10 @@ function fmtDate(value) {
 export default async function PostPage({ params }) {
   let post = null;
   let error = null;
-  if (isConfigured()) {
-    try {
-      post = await getPost(params.id);
-    } catch (err) {
-      error = err.message;
-    }
+  try {
+    post = await getPost(params.id);
+  } catch (err) {
+    error = err.message;
   }
 
   return (
@@ -70,9 +68,7 @@ export default async function PostPage({ params }) {
           <>
             <h1 style={{ marginTop: 16 }}>খবরটি এখন পাওয়া যাচ্ছে না</h1>
             <p className="excerpt">
-              {isConfigured()
-                ? error || 'এই পোস্টটি খুঁজে পাওয়া যায়নি।'
-                : 'API এখনো configure করা হয়নি। সার্ভারে PREBD_API_KEY সেট হলেই বিস্তারিত খবর এখানে দেখা যাবে।'}
+              {error || 'এই পোস্টটি খুঁজে পাওয়া যায়নি।'}
             </p>
           </>
         )}
