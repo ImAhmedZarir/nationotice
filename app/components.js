@@ -763,71 +763,49 @@ export function BottomNav({ activeFeed = 'latest' }) {
   );
 }
 
-/* --- Footer (Clean, Zero API Links, Developer Credit Embedded) --- */
+/* --- Compact Editorial Footer (Optimized for Desktop & Mobile) --- */
+const FOOTER_KEYS = ['latest', 'circular', 'notice', 'govt', 'bank', 'teacher', 'preparation'];
+
 export function SiteFooter() {
   const { fmtNum, feedLabel, t } = useLanguage();
   const year = fmtNum(new Date().getFullYear());
 
   return (
     <footer className="site-footer">
-      <div className="wrap footer-grid">
-        <div>
-          <p className="footer-brand">
-            Natio<span>Notice</span>
-          </p>
-          <p className="footer-desc">{t.footerDesc}</p>
-        </div>
+      <div className="wrap footer-main">
+        <Link href="/" className="footer-brand">
+          Natio<span>Notice</span>
+        </Link>
 
-        <div className="footer-col">
-          <h3>{t.footerCategories}</h3>
-          <ul>
-            {ALL_FEED_KEYS.slice(0, 6).map((key) => (
-              <li key={key}>
-                <Link href={key === 'latest' ? '/' : `/?feed=${key}`}>
-                  {feedLabel(key)}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
+        <nav className="footer-links" aria-label={t.footerCategories}>
+          {FOOTER_KEYS.map((key) => (
+            <Link key={key} href={key === 'latest' ? '/' : `/?feed=${key}`}>
+              {feedLabel(key)}
+            </Link>
+          ))}
+        </nav>
 
-        <div className="footer-col">
-          <h3>{t.footerMore}</h3>
-          <ul>
-            {ALL_FEED_KEYS.slice(6).map((key) => (
-              <li key={key}>
-                <Link href={`/?feed=${key}`}>{feedLabel(key)}</Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div className="footer-col">
-          <h3>{t.footerDevTitle}</h3>
-          <p className="footer-dev-name">Ahmed Ishtiaque Zarir</p>
-          <p className="footer-dev-role">{t.footerDevRole}</p>
-          <a
-            href="https://ahmedzarir.dev"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="footer-dev-link"
-          >
-            ahmedzarir.dev
-            <IconExternal />
-          </a>
-        </div>
+        <a
+          href="https://ahmedzarir.dev"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="footer-dev"
+        >
+          Ahmed Ishtiaque Zarir
+          <IconExternal size={12} />
+        </a>
       </div>
 
       <div className="wrap footer-bottom">
         <span>{t.footerCopyright(year)}</span>
-        <span>
+        <span className="footer-bottom-site">
           {t.footerDevRole}:{' '}
           <a
             href="https://ahmedzarir.dev"
             target="_blank"
             rel="noopener noreferrer"
           >
-            Ahmed Ishtiaque Zarir
+            ahmedzarir.dev
           </a>
         </span>
       </div>
